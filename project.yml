@@ -41,7 +41,6 @@ targets:
         NSBluetoothPeripheralUsageDescription: "App uses Bluetooth to connect with DJI accessories."
         NSLocationWhenInUseUsageDescription: "App uses location data to verify GPS coordinates for UAV telemetry."
         NSLocalNetworkUsageDescription: "App uses local network to send UDP telemetry packets to your laptop."
-        NSLocalNetworkUsageDescription: "Gui telemetry UAV toi may tinh trong mang LAN."
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
