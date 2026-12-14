@@ -1,6 +1,6 @@
 # HereticUav — app telemetry iOS cho DJI MSDK V4
 
-App iOS nhỏ (iOS 13+, iPhone) kết nối **DJI Mini 2 qua RC-N1** bằng **DJI Mobile SDK V4
+App iOS nhỏ (iOS 15+, iPhone) kết nối **DJI Mini 2 qua RC-N1** bằng **DJI Mobile SDK V4
 (4.16.2)**, đọc telemetry bay và gửi **UDP JSON** ~3 Hz tới một máy tính cùng mạng LAN:
 
 ```json
@@ -26,18 +26,55 @@ open HereticUav.xcworkspace       # chạy trên thiết bị thật (cáp USB)
 App Key: đăng ký free tại [DJI Developer](https://developer.dji.com), tạo app với bundle ID
 `com.rvosju.hereticuav` (phải trùng `PRODUCT_BUNDLE_IDENTIFIER` trong `project.yml`).
 
-## Build không cần Mac (GitHub Actions)
+## Build không cần Mac (GitHub Actions) — đường đã xanh
 
-Workflow CI của repo này build IPA **unsigned** trên runner macOS free của GitHub và để
-artifact trong phần Artifacts của mỗi run. Tải artifact về máy Windows/macOS để ký.
+Workflow CI build IPA **unsigned** trên runner `macos-15` + Xcode 16.4 (repo public nên
+minutes miễn phí; build xanh đầu tiên 14/12). Tải IPA về máy Windows để ký + sideload:
 
-## Cài lên iPhone (sideload, ký free)
+1. Mở tab **Actions** → chọn run xanh gần nhất (*Build iOS IPA (unsigned)*).
+2. Kéo xuống mục **Artifacts** → click **HereticUav-unsigned-ipa** → tải file `.zip`.
+3. Giải nén zip → lấy `HereticUav-unsigned.ipa`.
 
-1. Lấy file `.ipa` (artifact CI hoặc build local).
-2. Cài [Sideloadly](https://sideloadly.io) + dùng Apple ID free.
-3. Cắm iPhone bằng cáp → kéo IPA vào Sideloadly → đăng nhập Apple ID → Start.
-4. Trên iPhone: Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị → Trust app.
-5. Chứng chỉ free hết hạn sau **7 ngày** → mở lại Sideloadly, ký + cài lại (~5 phút).
+## Cài lên iPhone (sideload, ký free) — hướng dẫn từng bước
+
+### A. Chuẩn bị trên laptop (Windows)
+
+1. Cài **Apple Devices** app (Microsoft Store; hoặc iTunes bản cũ) — cần driver USB nhận iPhone.
+2. Cài [Sideloadly](https://sideloadly.io) — cần **Apple ID free** (chưa có thì tạo tại appleid.apple.com).
+3. Cắm iPhone 7 Plus vào laptop bằng cáp → trên iPhone bấm **Trust** máy tính này.
+4. Ghi lại **IP của laptop** (`ipconfig` → IPv4, vd `192.168.1.10`) — app gửi UDP tới IP này.
+
+### B. Ký + cài app
+
+1. Mở `.ipa` trong Sideloadly → điền Apple ID → **Start**.
+2. Chờ ký + cài xong (~1–2 phút) → icon **HereticUav** xuất hiện trên iPhone.
+3. Nếu iPhone báo tin cậy: Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị → **Trust**.
+
+### C. Chạy thử trên iPhone (cần Mini 2 + RC-N1)
+
+1. **Bật WiFi trên iPhone** — cùng mạng với laptop. App cần internet **lần đầu** để MSDK
+   registration xác thực App Key với server DJI; UDP telemetry cũng đi qua WiFi này.
+2. Bật **Mini 2** → bật **RC-N1** → nối cáp điện thoại vào RC.
+3. Mở app → điền **IP laptop** vào ô "IP laptop" → màn hình status phải hiện:
+   - SDK registration thành công → aircraft **Mini 2** connected
+   - `GPS: CO fix | sat: N`
+   - `lat/lon/alt/hdg/pitch` số chạy + `Gui: N packet` tăng đều ~3 Hz.
+
+### D. Phía laptop (nhận telemetry)
+
+Chạy HUD với `--telemetry` (listen port 8888) là nhận được ngay:
+
+```bash
+python heretic_phase4_hud.py --video <nguồn> --telemetry
+```
+
+Không thấy gói → kiểm tra theo thứ tự: iPhone cùng WiFi với laptop → đúng IP đã điền trong
+app → Windows Firewall cho phép Python nhận UDP port 8888.
+
+### E. Ký lại sau 7 ngày
+
+Chứng chỉ free hết hạn sau **7 ngày** → mở lại Sideloadly, ký + cài lại (~5 phút).
+Nhắc lại ký trước tuần demo.
 
 ## Yêu cầu mạng
 
