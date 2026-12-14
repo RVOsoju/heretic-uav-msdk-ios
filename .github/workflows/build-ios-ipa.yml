@@ -27,7 +27,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Fail fast when the App Key secret is missing
         run: |
@@ -48,7 +48,7 @@ jobs:
           fi
 
       - name: Cache CocoaPods
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/Library/Caches/CocoaPods
           key: ${{ runner.os }}-pods-${{ hashFiles('Podfile') }}
@@ -79,7 +79,7 @@ jobs:
           zip -qry HereticUav-unsigned.ipa Payload
           ls -lh HereticUav-unsigned.ipa
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: HereticUav-unsigned-ipa
           path: HereticUav-unsigned.ipa

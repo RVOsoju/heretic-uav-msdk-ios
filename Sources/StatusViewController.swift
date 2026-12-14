@@ -6,13 +6,13 @@ import UIKit
 // hopped to the main queue.
 final class StatusViewController: UIViewController {
 
-    private let sdkLabel = Self.makeInfoLabel()
-    private let modelLabel = Self.makeInfoLabel()
-    private let gpsLabel = Self.makeInfoLabel()
-    private let dataLabel = Self.makeInfoLabel()
-    private let sendLabel = Self.makeInfoLabel()
+    private let sdkLabel = StatusViewController.makeInfoLabel()
+    private let modelLabel = StatusViewController.makeInfoLabel()
+    private let gpsLabel = StatusViewController.makeInfoLabel()
+    private let dataLabel = StatusViewController.makeInfoLabel()
+    private let sendLabel = StatusViewController.makeInfoLabel()
     private let ipField = UITextField()
-    private let noteLabel = Self.makeInfoLabel()
+    private let noteLabel = StatusViewController.makeInfoLabel()
 
     private weak var connectionManager: SDKConnectionManager?
     private weak var sender: UdpTelemetrySender?

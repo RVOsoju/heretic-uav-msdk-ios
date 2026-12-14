@@ -90,7 +90,7 @@ extension SDKConnectionManager: DJISDKManagerDelegate {
 // MARK: - DJIFlightControllerDelegate (state push, ~10 Hz per SDK docs)
 extension SDKConnectionManager: DJIFlightControllerDelegate {
 
-    func flightController(_ fc: DJIFlightController, didUpdateState state: DJIFlightControllerState) {
+    func flightController(_ fc: DJIFlightController, didUpdate state: DJIFlightControllerState) {
         sampler?.updateFlightController(state: state)
     }
 }
@@ -98,7 +98,7 @@ extension SDKConnectionManager: DJIFlightControllerDelegate {
 // MARK: - DJIGimbalDelegate (state push on gimbal movement)
 extension SDKConnectionManager: DJIGimbalDelegate {
 
-    func gimbal(_ gimbal: DJIGimbal, didUpdateState state: DJIGimbalState) {
+    func gimbal(_ gimbal: DJIGimbal, didUpdate state: DJIGimbalState) {
         sampler?.updateGimbal(state: state)
     }
 }
