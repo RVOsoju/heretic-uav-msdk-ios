@@ -37,6 +37,10 @@ targets:
         # builds paste the App Key from DJI Developer here (in the generated
         # Info.plist, never in this tracked file).
         DJISDKAppKey: __DJI_APP_KEY__
+        NSBluetoothAlwaysUsageDescription: "App uses Bluetooth to connect and communicate with DJI aircraft and remote controller."
+        NSBluetoothPeripheralUsageDescription: "App uses Bluetooth to connect with DJI accessories."
+        NSLocationWhenInUseUsageDescription: "App uses location data to verify GPS coordinates for UAV telemetry."
+        NSLocalNetworkUsageDescription: "App uses local network to send UDP telemetry packets to your laptop."
         NSLocalNetworkUsageDescription: "Gui telemetry UAV toi may tinh trong mang LAN."
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
