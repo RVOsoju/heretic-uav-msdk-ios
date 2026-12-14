@@ -1,0 +1,12 @@
+# Xcode / CocoaPods build artifacts (regenerated on every build).
+Pods/
+*.xcworkspace
+*.xcodeproj
+xcuserdata/
+DerivedData/
+
+# Info.plist is generated from project.yml by xcodegen; the generated copy may
+# contain the real DJI App Key (CI seds it in) -> never track it.
+Info.plist
+
+.DS_Store

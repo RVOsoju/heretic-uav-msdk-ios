@@ -1,0 +1,81 @@
+# Unsigned iOS IPA build for sideloading. Signing happens locally on Windows
+# (Sideloadly + free Apple ID, 7-day cert) — CI never sees a certificate.
+# The repo is public, so macOS runner minutes are free.
+#
+# The DJI App Key lives ONLY in the repository secret DJI_APP_KEY and is
+# injected into the xcodegen-generated Info.plist (gitignored, never
+# committed). project.yml carries the placeholder __DJI_APP_KEY__ only.
+name: Build iOS IPA (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  DJI_APP_KEY: ${{ secrets.DJI_APP_KEY }}
+
+jobs:
+  build:
+    # Pinned runner per the phase-03 risk notes: DJI-SDK-iOS 4.16.2 is a
+    # 2022-era binary framework. If the build breaks on a newer Xcode, fall
+    # back to macos-13 (Intel, Xcode 14/15) and record the green image here.
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fail fast when the App Key secret is missing
+        run: |
+          if [ -z "$DJI_APP_KEY" ]; then
+            echo "::error::Repo secret DJI_APP_KEY is not set. Create the app at developer.dji.com (platform iOS, bundle id com.rvosju.hereticuav), add the key under Settings > Secrets and variables > Actions, then re-run this workflow."
+            exit 1
+          fi
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project + inject DJI App Key
+        run: |
+          xcodegen generate
+          /usr/libexec/PlistBuddy -c "Set :DJISDKAppKey $DJI_APP_KEY" Info.plist
+          if grep -q "__DJI_APP_KEY__" Info.plist; then
+            echo "::error::App Key placeholder survived injection"; exit 1
+          fi
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: ${{ runner.os }}-pods-${{ hashFiles('Podfile') }}
+          restore-keys: ${{ runner.os }}-pods-
+
+      - name: Pod install
+        run: pod install --silent
+
+      - name: Build (unsigned, device SDK)
+        run: |
+          xcodebuild build \
+            -workspace HereticUav.xcworkspace \
+            -scheme HereticUav \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package raw IPA (Payload/ zip)
+        run: |
+          APP="$(find build -name 'HereticUav.app' -type d -print -quit)"
+          if [ -z "$APP" ]; then
+            echo "::error::HereticUav.app not found in build output"; exit 1
+          fi
+          mkdir -p Payload
+          cp -r "$APP" Payload/
+          zip -qry HereticUav-unsigned.ipa Payload
+          ls -lh HereticUav-unsigned.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HereticUav-unsigned-ipa
+          path: HereticUav-unsigned.ipa

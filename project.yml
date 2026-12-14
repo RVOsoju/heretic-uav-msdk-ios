@@ -1,0 +1,40 @@
+# XcodeGen spec - generates HereticUav.xcodeproj via `xcodegen generate`.
+# Works on Linux/CI too (no macOS needed to edit the project). The Info.plist
+# is generated from the `info:` block below; the real DJI App Key is injected
+# by CI (sed) or pasted manually for local builds. The generated Info.plist
+# is gitignored because it may contain the key.
+name: HereticUav
+options:
+  bundleIdPrefix: com.rvosju
+  deploymentTarget:
+    iOS: "13.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1" # iPhone only
+targets:
+  HereticUav:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.rvosju.hereticuav
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: HereticUav
+        CFBundleIdentifier: com.rvosju.hereticuav
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        # Placeholder: CI replaces it with the DJI_APP_KEY secret; for local
+        # builds paste the App Key from DJI Developer here (in the generated
+        # Info.plist, never in this tracked file).
+        DJISDKAppKey: __DJI_APP_KEY__
+        NSLocalNetworkUsageDescription: "Gui telemetry UAV toi may tinh trong mang LAN."
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
