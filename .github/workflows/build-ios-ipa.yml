@@ -17,10 +17,14 @@ env:
 
 jobs:
   build:
-    # Pinned runner per the phase-03 risk notes: DJI-SDK-iOS 4.16.2 is a
-    # 2022-era binary framework. If the build breaks on a newer Xcode, fall
-    # back to macos-13 (Intel, Xcode 14/15) and record the green image here.
-    runs-on: macos-14
+    # macos-14 was retired by GitHub on 2026-11-02 ("configuration not
+    # supported"); macos-15 is the closest still-supported Apple silicon
+    # label. Xcode on the image is 16+ (floor: deployment target iOS 15,
+    # see project.yml). DJI-SDK-iOS 4.16.2 is a 2022-era ObjC binary
+    # framework; if it ever fails to link on the default Xcode, pin an
+    # older toolchain here instead of changing the runner label:
+    #   sudo xcode-select -s /Applications/Xcode_16.4.app
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

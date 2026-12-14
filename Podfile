@@ -1,7 +1,8 @@
 # Mirrors the official SwiftSampleCode/Podfile: static linking (no
-# use_frameworks!), only the platform floor is raised to 13.0.
+# use_frameworks!). Platform floor 15.0 matches the Xcode 16/26 minimum and
+# the app deployment target (project.yml).
 # Pod versions verified live on CocoaPods trunk on 2026-12-10.
-platform :ios, '13.0'
+platform :ios, '15.0'
 source 'https://github.com/CocoaPods/Specs.git'
 
 target 'HereticUav' do

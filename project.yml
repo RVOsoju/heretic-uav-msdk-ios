@@ -7,7 +7,10 @@ name: HereticUav
 options:
   bundleIdPrefix: com.rvosju
   deploymentTarget:
-    iOS: "13.0"
+    # iOS 15 floor is hard: Xcode 16.x and 26.x both refuse to build below
+    # it, and every currently supported macOS runner image ships Xcode 16+.
+    # The target phone (iPhone 7 Plus) runs iOS 15.8.8, so 15.0 still covers it.
+    iOS: "15.0"
   createIntermediateGroups: true
 settings:
   base:
