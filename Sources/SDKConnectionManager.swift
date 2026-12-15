@@ -14,6 +14,7 @@ final class SDKConnectionManager: NSObject {
     private weak var sampler: TelemetrySampler?
     private(set) var statusLine = "chua dang ky SDK"
     private(set) var modelLine = "?"
+    private var isReconnecting = false
 
     /// Called on an SDK delegate thread (unspecified by the docs); the UI
     /// layer hops to the main queue itself.
@@ -36,6 +37,19 @@ final class SDKConnectionManager: NSObject {
         statusLine = line
         onStatusUpdate?()
     }
+
+    private func scheduleReconnect() {
+        guard !isReconnecting else { return }
+        isReconnecting = true
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+            guard let self = self else { return }
+            self.isReconnecting = false
+            if DJISDKManager.product() == nil {
+                _ = DJISDKManager.startConnectionToProduct()
+            }
+        }
+    }
 }
 
 // MARK: - DJISDKManagerDelegate (registration + product lifecycle)
@@ -51,7 +65,9 @@ extension SDKConnectionManager: DJISDKManagerDelegate {
     }
 
     func productConnected(_ product: DJIBaseProduct?) {
+        isReconnecting = false
         guard let aircraft = product as? DJIAircraft else {
+            modelLine = "?"
             emit("product ket noi khong phai aircraft")
             return
         }
@@ -70,7 +86,9 @@ extension SDKConnectionManager: DJISDKManagerDelegate {
     }
 
     func productDisconnected() {
-        emit("mat ket noi product")
+        modelLine = "?"
+        emit("mat ket noi product -> dang thu ket noi lai")
+        scheduleReconnect()
     }
 
     func didUpdateDatabaseDownloadProgress(_ progress: Progress) {
